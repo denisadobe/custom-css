@@ -168,3 +168,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
   update();
 });
+
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  function findField(labelStart) {
+    return Array.from(document.querySelectorAll(".field")).find(f => {
+      const t = (f.querySelector("label")?.textContent || "").trim();
+      return t.startsWith(labelStart);
+    });
+  }
+
+  const audienceField = findField("Tipo de audiencia");
+  const segmentField = findField("Segmento empresarial");
+
+  if (!audienceField || !segmentField) return;
+
+  const audienceSelect = audienceField.querySelector("select");
+  if (!audienceSelect) return;
+
+  function normalize(label) {
+    return (label || "").split("+")[0].trim();
+  }
+
+  function toggleSegment() {
+    const selected = normalize(
+      audienceSelect.options[audienceSelect.selectedIndex]?.textContent
+    );
+
+    if (selected === "Segmentación específica") {
+      segmentField.style.display = "block";
+    } else {
+      segmentField.style.display = "none";
+    }
+  }
+
+  audienceSelect.addEventListener("change", toggleSegment);
+
+  toggleSegment(); // executa na carga
+});
