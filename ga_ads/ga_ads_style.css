@@ -1,0 +1,49 @@
+.field.qty {
+   display: none;
+}
+
+.gads-section {
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  background: #fff;
+}
+
+.gads-section__title {
+  font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.gads-section__body .field {
+  margin-bottom: 14px;
+}
+
+.gads-impressions {
+  padding: 10px 12px;
+  border: 1px dashed #d6d6d6;
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+/* dá espaço entre o select e a caixa de impresiones */
+.field .control + .gads-impressions,
+.field select + .gads-impressions,
+.field .gads-impressions {
+  margin-top: 14px !important;
+}
+
+/* deixa a caixa mais “calma” visualmente */
+.gads-impressions {
+  padding: 14px 16px;
+  border: 1px dashed #d6d6d6;
+  border-radius: 12px;
+  background: #fafafa;
+}
+
+/* opcional: melhora o alinhamento do texto */
+.gads-impressions strong {
+  display: inline-block;
+  margin-right: 6px;
+}
