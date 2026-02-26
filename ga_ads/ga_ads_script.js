@@ -73,10 +73,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Multiplicador por tipo de audiencia
   const audienceMultiplier = {
     "Audiencia amplia": 1.0,
-    "Segmentación específica": 0.65, // ajuste como quiser
+    "Segmentación específica": 0.65,
   };
 
-  // Multiplicador por segmento (fake, mas crível)
+  // Multiplicador por segmento (fake)
   const segmentMultiplier = {
     "Empresas Exportadoras": 0.35,
     "Empresas con Crédito Activo": 0.55,
@@ -84,33 +84,46 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   function findFieldByLabelStartsWith(labelStart) {
-    return Array.from(document.querySelectorAll(".field")).find(f => {
+    return Array.from(document.querySelectorAll(".field")).find((f) => {
       const t = (f.querySelector("label")?.textContent || "").trim();
-      return t.startsWith(labelStart); // aceita "*"
+      return t.startsWith(labelStart); // aceita "Duración *"
     });
   }
 
   const durationField = findFieldByLabelStartsWith("Duración");
   if (!durationField) return;
+
   const durationSelect = durationField.querySelector("select");
   if (!durationSelect) return;
 
-  const audienceSelect = findFieldByLabelStartsWith("Tipo de audiencia")?.querySelector("select") || null;
-  const segmentSelect = findFieldByLabelStartsWith("Segmento empresarial")?.querySelector("select") || null;
+  const audienceSelect =
+    findFieldByLabelStartsWith("Tipo de audiencia")?.querySelector("select") || null;
 
+  const segmentSelect =
+    findFieldByLabelStartsWith("Segmento empresarial")?.querySelector("select") || null;
+
+  // ✅ cria HTML com span .gads-impr-value (pra não quebrar)
   let info = durationField.querySelector(".gads-impressions");
   if (!info) {
     info = document.createElement("div");
     info.className = "gads-impressions";
-    info.innerHTML = `<strong>Impresiones estimadas:</strong> <span class="gads-impr-value">—</span>`;
+    info.innerHTML =
+      `<strong>Impresiones estimadas:</strong> ` +
+      `<span class="gads-impr-value">—</span>`;
     durationField.appendChild(info);
+  } else if (!info.querySelector(".gads-impr-value")) {
+    // caso já exista, mas sem o span (corrige)
+    info.innerHTML =
+      `<strong>Impresiones estimadas:</strong> ` +
+      `<span class="gads-impr-value">—</span>`;
   }
 
   const valueEl = info.querySelector(".gads-impr-value");
-  const formatNumber = (n) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+  const formatNumber = (n) =>
+    n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
   function extractWeeks(optionText) {
-    // Ex: "2 semanas +$400.00" -> 2
     const m = (optionText || "").match(/^\s*(\d+)\s*semana/i);
     return m ? parseInt(m[1], 10) : null;
   }
@@ -120,14 +133,18 @@ document.addEventListener("DOMContentLoaded", () => {
     return (select.options[select.selectedIndex]?.textContent || "").trim();
   }
 
+  // ✅ remove " +$100.00" etc
+  function normalizeLabel(label) {
+    return (label || "").split("+")[0].replace(/\s+/g, " ").trim();
+  }
+
   function getAudienceMult() {
-    const label = getSelectedLabel(audienceSelect);
-    return audienceMultiplier[label] ?? 1.0; // se não selecionou, assume ampla
+    const label = normalizeLabel(getSelectedLabel(audienceSelect));
+    return audienceMultiplier[label] ?? 1.0;
   }
 
   function getSegmentMult() {
-    const label = getSelectedLabel(segmentSelect);
-    // se não selecionou segmento, não aplica redução
+    const label = normalizeLabel(getSelectedLabel(segmentSelect));
     return segmentMultiplier[label] ?? 1.0;
   }
 
@@ -135,6 +152,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const durLabel = getSelectedLabel(durationSelect);
     const weeks = extractWeeks(durLabel);
     const base = weeks ? impressionsByWeeks[weeks] : null;
+
     if (!base) {
       valueEl.textContent = "—";
       return;
